@@ -1013,9 +1013,9 @@ async def test_annotate_institutions_resolves_colliding_checking_accounts():
 
 
 @pytest.mark.asyncio
-async def test_annotate_institutions_leaves_non_colliding_accounts_untouched():
-    """Checking + savings at the same bank (identical COMPE code) is the
-    common case — no ambiguity, no lookup call, no institution_* hint set."""
+async def test_annotate_institutions_fills_logo_for_same_bank_accounts():
+    """Checking + savings at the same bank still get a COMPE logo/name so
+    MeuPluggy connections show the real bank mark without a BrasilAPI call."""
     from app.providers.pluggy import _annotate_institutions, _build_account_data
 
     checking = _bank_account("acc-checking", "237")
@@ -1027,8 +1027,12 @@ async def test_annotate_institutions_leaves_non_colliding_accounts_untouched():
         await _annotate_institutions(raw, accounts)
 
     fake_lookup.assert_not_called()
-    assert all(a.institution_name is None for a in accounts)
-    assert all(a.institution_external_id is None for a in accounts)
+    assert all(a.institution_external_id == "237" for a in accounts)
+    assert all(a.institution_name == "Bradesco" for a in accounts)
+    assert all(
+        a.institution_logo_url == "https://cdn.pluggy.ai/assets/connector-icons/203.svg"
+        for a in accounts
+    )
 
 
 @pytest.mark.asyncio

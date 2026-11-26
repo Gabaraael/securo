@@ -25,7 +25,10 @@ from app.providers.base import (
     TransactionData,
     mask_last4,
 )
-from app.providers.pluggy_constants import pluggy_icon_for_compe
+from app.providers.pluggy_constants import (
+    pluggy_icon_for_compe,
+    pluggy_name_for_compe,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -139,69 +142,116 @@ async def _lookup_bank_info(compe: str) -> Optional[dict]:
     return info
 
 
+def _is_placeholder_connector_logo(image: Optional[str]) -> bool:
+    """True when Pluggy returned a generic connector icon, not a real bank.
+
+    MeuPluggy uses ``.../200.svg``; the sandbox connector uses ``sandbox.svg``.
+    Both must fall through to the COMPE-based bank icon.
+    """
+    if not image:
+        return True
+    path = image.rstrip("/").rsplit("/", 1)[-1].lower()
+    return path in {"sandbox.svg", "200.svg"}
+
+
+def _compe_from_account_payload(raw: dict) -> Optional[str]:
+    """COMPE code from transferNumber, with a light name-based fallback."""
+    code = _compe_from_transfer_number((raw.get("bankData") or {}).get("transferNumber"))
+    if code:
+        return code
+    name = (raw.get("name") or "").casefold()
+    if "nu pagamentos" in name or "nubank" in name:
+        return "260"
+    if "itaú" in name or "itau" in name:
+        return "341"
+    if "bradesco" in name:
+        return "237"
+    if "santander" in name:
+        return "033"
+    if name.startswith("inter") or "banco inter" in name:
+        return "077"
+    if "caixa" in name:
+        return "104"
+    if "c6" in name:
+        return "336"
+    return None
+
+
 async def _annotate_institutions(
     raw_accounts: list[dict], accounts: list[AccountData]
 ) -> None:
-    """Tell apart same-subtype accounts that belong to different legal
-    institutions under one Pluggy connection.
+    """Attach institution name/logo hints from each account's COMPE code.
 
-    Pluggy is normally one institution per connection, but a banking group
-    with a brokerage arm (e.g. XP) reports both the bank's checking account
-    and the brokerage's settlement account as BANK/CHECKING_ACCOUNT — same
-    `type`, no field distinguishes them except the COMPE code embedded in
-    `bankData.transferNumber`. When every account of a given `type` in this
-    connection shares one COMPE code (the common case: one checking + one
-    savings, same bank), nothing is ambiguous and no account is touched.
-    Only when a `type` collides across more than one COMPE code do we
-    resolve and set the institution_* hint fields — which `_resolve_institution`
-    (connection_service.py) turns into an `Institution` row, same mechanism
-    SimpleFIN already uses for its own multi-institution connections
-    (issue #345).
+    Always fills ``institution_*`` when a COMPE (or name fallback) is known so
+    MeuPluggy connections show Nubank/Itaú logos instead of the generic
+    connector icon. When the same account type collides across multiple COMPE
+    codes (e.g. XP bank + brokerage), prefer BrasilAPI names when that lookup
+    is enabled.
     """
     codes_by_external_id: dict[str, str] = {}
     codes_by_type: dict[str, set[str]] = {}
     for raw, acc in zip(raw_accounts, accounts):
-        code = _compe_from_transfer_number((raw.get("bankData") or {}).get("transferNumber"))
+        code = _compe_from_account_payload(raw)
         if not code:
             continue
         codes_by_external_id[acc.external_id] = code
         codes_by_type.setdefault(acc.type, set()).add(code)
 
     ambiguous_types = {t for t, codes in codes_by_type.items() if len(codes) > 1}
-    if not ambiguous_types:
-        return
 
     for acc in accounts:
-        if acc.type not in ambiguous_types:
-            continue
         code = codes_by_external_id.get(acc.external_id)
         if not code:
             continue
-        info = await _lookup_bank_info(code)
-        if info:
-            acc.institution_external_id = code
-            acc.institution_name = info["name"]
-            acc.institution_logo_url = info["logo_url"]
+        icon = pluggy_icon_for_compe(code)
+        local_name = pluggy_name_for_compe(code)
+        info = None
+        if acc.type in ambiguous_types:
+            info = await _lookup_bank_info(code)
+        acc.institution_external_id = code
+        acc.institution_name = (
+            (info or {}).get("name")
+            or local_name
+            or acc.institution_name
+        )
+        acc.institution_logo_url = (
+            (info or {}).get("logo_url")
+            or icon
+            or acc.institution_logo_url
+        )
 
 
 def _resolve_connector_logo(connector: dict, accounts: list[dict]) -> Optional[str]:
     """Institution logo URL for a Pluggy connection, or None.
 
     Real connectors expose the bank logo directly in ``imageUrl`` (e.g.
-    Nubank -> ``.../212.svg``). The demo "MeuPluggy" connector returns the
-    generic ``sandbox.svg`` placeholder instead — in that case fall back to
-    the real bank's icon resolved from an account's COMPE code. If neither is
-    available, return None so the frontend shows the account-type icon.
+    Nubank -> ``.../212.svg``). MeuPluggy / sandbox return a generic
+    placeholder — fall back to the real bank's icon from COMPE / name.
     """
     image = connector.get("imageUrl")
-    if image and not image.rstrip("/").endswith("/sandbox.svg"):
+    if image and not _is_placeholder_connector_logo(image):
         return image
     for acc in accounts:
-        compe = _compe_from_transfer_number((acc.get("bankData") or {}).get("transferNumber"))
-        icon = pluggy_icon_for_compe(compe)
+        icon = pluggy_icon_for_compe(_compe_from_account_payload(acc))
         if icon:
             return icon
     return None
+
+
+def _resolve_connector_institution_name(connector: dict, accounts: list[dict]) -> str:
+    """Human bank name for a Pluggy connection.
+
+    MeuPluggy would otherwise stay labeled ``MeuPluggy``; resolve the real
+    bank from the first account that carries a known COMPE / name hint.
+    """
+    raw_name = (connector.get("name") or "").strip() or "Unknown Bank"
+    if raw_name.casefold() not in {"meupluggy", "pluggy bank", "sandbox"}:
+        return raw_name
+    for acc in accounts:
+        name = pluggy_name_for_compe(_compe_from_account_payload(acc))
+        if name:
+            return name
+    return raw_name
 
 
 def _parse_day(value) -> Optional[int]:
@@ -842,7 +892,6 @@ class PluggyProvider(BankProvider):
             accounts_data = accounts_resp.json()
 
         connector = item_data.get("connector", {})
-        institution_name = connector.get("name", "Unknown Bank")
 
         raw_accounts = accounts_data.get("results", [])
         account_list = []
@@ -852,7 +901,7 @@ class PluggyProvider(BankProvider):
 
         return ConnectionData(
             external_id=item_id,
-            institution_name=institution_name,
+            institution_name=_resolve_connector_institution_name(connector, raw_accounts),
             credentials={"item_id": item_id},
             accounts=account_list,
             logo_url=_resolve_connector_logo(connector, raw_accounts),

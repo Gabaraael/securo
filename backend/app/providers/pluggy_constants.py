@@ -66,7 +66,34 @@ COMPE_TO_PLUGGY_ICON = {
 }
 
 
+# Short display names for the same codes. Used when MeuPluggy (or another
+# placeholder connector) would otherwise label the connection "MeuPluggy".
+COMPE_TO_NAME = {
+    "001": "Banco do Brasil",
+    "033": "Santander",
+    "077": "Inter",
+    "104": "Caixa",
+    "208": "BTG Pactual",
+    "237": "Bradesco",
+    "260": "Nubank",
+    "290": "PagBank",
+    "323": "Mercado Pago",
+    "336": "C6 Bank",
+    "341": "Itaú",
+    "348": "XP",
+    "380": "PicPay",
+    "422": "Safra",
+    "748": "Sicredi",
+    "756": "Sicoob",
+}
+
+
 def pluggy_icon_for_compe(compe: Optional[str]) -> Optional[str]:
     """Full Pluggy CDN icon URL for a COMPE code, or None if unmapped."""
     icon = COMPE_TO_PLUGGY_ICON.get(compe) if compe else None
     return f"{PLUGGY_ICON_BASE}/{icon}" if icon else None
+
+
+def pluggy_name_for_compe(compe: Optional[str]) -> Optional[str]:
+    """Short bank name for a COMPE code, or None if unmapped."""
+    return COMPE_TO_NAME.get(compe) if compe else None

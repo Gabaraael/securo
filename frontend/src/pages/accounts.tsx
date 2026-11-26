@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatAccountMask, getAccountLabel, getAccountName } from '@/lib/account-utils'
 import { getConnectionName } from '@/lib/connection-utils'
-import { SYNC_FAILURE_MESSAGE_KEY, syncFailureAction, syncFailureCodeFromResponse } from '@/lib/sync-failure'
+import { SYNC_FAILURE_MESSAGE_KEY, syncFailureCodeFromResponse } from '@/lib/sync-failure'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useDisplayLocale, useDateLocale } from '@/hooks/use-display-locale'
 import { useEffectiveTimezone } from '@/hooks/use-timezone'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import axios from 'axios'
-import { accounts, assets, connections, currencies, plugins as pluginsApi } from '@/lib/api'
+import { accounts, assets, connections, currencies, dashboard, plugins as pluginsApi } from '@/lib/api'
 import { localDateString, todayInTimezone } from '@/lib/date-utils'
 import { extractApiError } from '@/lib/api-errors'
 import { invalidateFinancialQueries, invalidateSyncedRecords } from '@/lib/invalidate-queries'
@@ -28,7 +28,8 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Account, BankConnection, InstalledPlugin, LoanAmortization, LoanRatePeriod, PluginConnection } from '@/types'
 import { RefreshCw, TriangleAlert, Unlink, Settings } from 'lucide-react'
-import { AccountIcon, ConnectionLogo } from '@/components/account-icon'
+import { AccountIcon } from '@/components/account-icon'
+import { AccountsFlowSummary, BankInstitutionCard } from '@/components/accounts-showcase'
 import { getAccountTypeConfig } from '@/lib/account-type-config'
 import { AccountPageActions } from '@/components/account-page-actions'
 import { AccountRowActions } from '@/components/account-row-actions'
@@ -37,11 +38,8 @@ import { PageRefreshButton } from '@/components/page-refresh-button'
 import { BankConnectDialog } from '@/components/bank-connect-dialog'
 import { ConnectorSelectDialog, type Provider } from '@/components/connector-select-dialog'
 import { pluginConnectors } from '@/lib/plugin-connectors'
-import { PluginAvatar } from '@/components/plugin-avatar'
-import { usePluginIcons } from '@/hooks/use-plugin-icons'
 import { PluginConnectionDialog } from '@/components/plugin-connections'
 import { useFeatureFlags } from '@/hooks/use-feature-flags'
-import { localized } from '@/lib/localized-text'
 import { OAuthConnectDialog } from '@/components/oauth-connect-dialog'
 import { TokenConnectDialog } from '@/components/token-connect-dialog'
 import { ConnectionSettingsDialog } from '@/components/connection-settings-dialog'
@@ -73,7 +71,7 @@ function daysUntil(dateStr: string | null): number | null {
 }
 
 export default function AccountsPage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const locale = useDisplayLocale()
   const dateLocale = useDateLocale()
@@ -117,6 +115,19 @@ export default function AccountsPage() {
     queryFn: connections.list,
   })
 
+  const monthParam = useMemo(() => {
+    const now = new Date()
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  }, [])
+  const summaryAccountIds = useMemo(
+    () => (activeAccountIds ? activeAccountIds : undefined),
+    [activeAccountIds],
+  )
+  const { data: monthSummary, isLoading: summaryLoading } = useQuery({
+    queryKey: ['dashboard', 'summary', monthParam, summaryAccountIds],
+    queryFn: () => dashboard.summary(monthParam, undefined, summaryAccountIds),
+  })
+
   const { data: providersList } = useQuery({
     queryKey: ['connections', 'providers'],
     queryFn: connections.getProviders,
@@ -128,12 +139,6 @@ export default function AccountsPage() {
     queryFn: pluginsApi.installed,
     enabled: pluginsEnabled,
   })
-  const pluginsById = useMemo(
-    () => new Map((installedPlugins ?? []).map((plugin) => [plugin.plugin_id, plugin])),
-    [installedPlugins],
-  )
-  // Only a plugin connection without a logo draws the plugin's avatar.
-  const pluginIcons = usePluginIcons(pluginsEnabled && (connectionsList ?? []).some((c) => c.plugin_id && !c.logo_url))
   const hasPluginConnections = (connectionsList ?? []).some((c) => c.plugin_connection_id)
   // A plugin's connection syncs in the background: follow it until it settles,
   // then show what it brought in.
@@ -340,6 +345,7 @@ export default function AccountsPage() {
       <PageHeader
         section={t('accounts.title')}
         title={t('accounts.title')}
+        description={t('accounts.showcase.subtitle')}
         action={
           <div className="flex items-center gap-2">
             <PageRefreshButton
@@ -354,6 +360,15 @@ export default function AccountsPage() {
             />
           </div>
         }
+      />
+
+      <AccountsFlowSummary
+        income={Number(monthSummary?.monthly_income_primary ?? monthSummary?.monthly_income ?? 0)}
+        expenses={Number(monthSummary?.monthly_expenses_primary ?? monthSummary?.monthly_expenses ?? 0)}
+        currency={monthSummary?.primary_currency ?? userCurrency}
+        locale={locale}
+        mask={mask}
+        loading={summaryLoading}
       />
 
       {isLoading ? (
@@ -431,88 +446,35 @@ export default function AccountsPage() {
             )}
           </div>
 
-          {/* Bank Connections */}
+          {/* Bank Connections — visual by institution */}
           {connectionsList && connectionsList.length > 0 ? (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {connectionsList.map((conn) => {
                 const connAccounts = bankAccounts.filter((a) => a.connection_id === conn.id)
                 const needsReconnect = conn.status !== 'active'
-                // An error state does not always mean the token is dead: an
-                // upstream auth issue can be fixed without re-pasting, so the
-                // row offers a plain retry next to the reconnect action.
                 const canRetrySync = conn.status === 'error'
                 const syncPending = syncMutation.isPending && syncMutation.variables === conn.id
                 return (
-                  <div key={conn.id} className="bg-card rounded-xl border border-border shadow-sm">
-                    {/* Connection header */}
-                    <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-                      <div className="flex items-center gap-3">
-                        {/* One bank's favicon would misrepresent a multi-
-                            institution link — fall back to the generic icon. */}
-                        {conn.plugin_id && !conn.logo_url ? (
-                          <PluginAvatar
-                            seed={conn.plugin_id}
-                            label={localized(pluginsById.get(conn.plugin_id)?.name ?? { en: conn.institution_name }, i18n.language)}
-                            src={pluginIcons.get(conn.plugin_id)}
-                            className="h-8 w-8 rounded-lg text-[11px]"
-                          />
-                        ) : (
-                          <ConnectionLogo
-                            logoUrl={(conn.institutions?.length ?? 0) > 1 ? null : conn.logo_url}
-                          />
-                        )}
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-semibold text-foreground">{getConnectionName(conn, t)}</p>
-                            <Badge
-                              variant={conn.status === 'active' ? 'default' : 'secondary'}
-                              className={
-                                conn.status === 'active'
-                                  ? 'text-[10px] px-1.5 py-0 h-4'
-                                  : 'text-[10px] px-1.5 py-0 h-4 border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                              }
-                            >
-                              {t(`accounts.connectionStatus.${conn.status}`, conn.status)}
-                            </Badge>
-                          </div>
-                          {conn.last_sync_at && (
-                            <p className="text-[11px] text-muted-foreground mt-0.5">
-                              {t('accounts.lastSync')}: {new Date(conn.last_sync_at).toLocaleString(dateLocale)}
-                            </p>
-                          )}
-                          {conn.last_sync_failure && conn.status !== 'disconnected' && (() => {
-                            const failure = conn.last_sync_failure
-                            const action = syncFailureAction(failure.code)
-                            return (
-                              <p
-                                className="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5"
-                                data-testid="sync-failure"
-                              >
-                                {t('accounts.syncFailure.failedAt', {
-                                  when: new Date(failure.at).toLocaleString(dateLocale),
-                                })}
-                                {' '}
-                                {t(SYNC_FAILURE_MESSAGE_KEY[failure.code])}
-                                {canWrite && action !== 'wait' && (
-                                  <>
-                                    {' '}
-                                    <button
-                                      type="button"
-                                      className="font-medium underline underline-offset-2 hover:text-amber-800 dark:hover:text-amber-200 disabled:opacity-50"
-                                      disabled={syncPending}
-                                      onClick={() => action === 'reconnect' ? handleReconnectClick(conn) : syncMutation.mutate(conn.id)}
-                                    >
-                                      {action === 'reconnect' ? t('accounts.reconnect') : t('accounts.syncFailure.syncNow')}
-                                    </button>
-                                  </>
-                                )}
-                              </p>
-                            )
-                          })()}
-                        </div>
-                      </div>
-                      {canWrite && (
+                  <BankInstitutionCard
+                    key={conn.id}
+                    connection={conn}
+                    accounts={connAccounts}
+                    currency={userCurrency}
+                    locale={locale}
+                    mask={mask}
+                    headerActions={canWrite ? (
+                      <div className="flex flex-col items-end gap-2">
                         <div className="flex items-center gap-1.5">
+                          <Badge
+                            variant={conn.status === 'active' ? 'default' : 'secondary'}
+                            className={
+                              conn.status === 'active'
+                                ? 'h-5 px-1.5 py-0 text-[10px]'
+                                : 'h-5 border border-amber-500/30 bg-amber-500/10 px-1.5 py-0 text-[10px] text-amber-700 dark:text-amber-300'
+                            }
+                          >
+                            {t(`accounts.connectionStatus.${conn.status}`, conn.status)}
+                          </Badge>
                           <Button
                             variant="ghost"
                             size="sm"
@@ -571,76 +533,19 @@ export default function AccountsPage() {
                             <Unlink size={14} />
                           </Button>
                         </div>
-                      )}
-                    </div>
-                    {/* Accounts list */}
-                    {connAccounts.length > 0 ? (
-                      <div className="divide-y divide-muted">
-                        {connAccounts.map((acc) => {
-                          const cfg = getAccountTypeConfig(acc.type)
-                          const bal = Number(acc.current_balance)
-                          const isCC = acc.type === 'credit_card'
-                          const dueIn = isCC ? daysUntil(acc.next_due_date) : null
-                          const dueText =
-                            dueIn == null ? null
-                              : dueIn < 0 ? t('accounts.overdue')
-                              : dueIn === 0 ? t('accounts.dueToday')
-                              : t('accounts.dueIn', { count: dueIn })
-                          const dueClass = dueIn != null && dueIn <= 3 ? 'text-amber-600' : 'text-muted-foreground'
-                          const accountMask = formatAccountMask(acc)
-                          return (
-                            <div key={acc.id} className="group flex items-center px-5 py-3 hover:bg-muted/50 transition-colors">
-                              <Link to={`/accounts/${acc.id}`} className="flex items-center gap-3 flex-1 min-w-0">
-                                <AccountIcon account={acc} />
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-sm font-medium text-foreground truncate">{getAccountName(acc)}</p>
-                                  <p className="text-xs text-muted-foreground">
-                                    {t(cfg.label)}
-                                    {accountMask && <> · <span className="tabular-nums">{accountMask}</span></>}
-                                    {acc.shared_balance_group && <> · <span>{t('accounts.sharedCreditBalance')}</span></>}
-                                    {dueText && <> · <span className={dueClass}>{dueText}</span></>}
-                                  </p>
-                                </div>
-                              </Link>
-                              <div className="shrink-0 text-end">
-                                <p className={`text-xs sm:text-sm font-semibold tabular-nums ${(acc.type === 'credit_card' ? bal > 0 : bal < 0) ? 'text-rose-500' : 'text-foreground'}`}>
-                                  {mask(formatCurrency(bal, acc.currency, locale))}
-                                </p>
-                                {isCC && acc.available_credit != null ? (
-                                  <p className="text-[10px] text-muted-foreground tabular-nums">
-                                    {t('accounts.availableCredit')}: {mask(formatCurrency(Number(acc.available_credit), acc.currency, locale))}
-                                  </p>
-                                ) : acc.balance_primary != null && acc.currency !== userCurrency && (
-                                  <p className="text-[10px] text-muted-foreground tabular-nums">
-                                    {mask(formatCurrency(acc.balance_primary, userCurrency, locale))}
-                                  </p>
-                                )}
-                              </div>
-                              {canWrite && (
-                                <AccountRowActions
-                                  accountName={getAccountName(acc)}
-                                  onEdit={() => { setEditingAccount(acc); setDialogOpen(true) }}
-                                  onClose={() => setClosingAccountId(acc.id)}
-                                  deletePending={deleteMutation.isPending}
-                                />
-                              )}
-                            </div>
-                          )
-                        })}
+                        {conn.last_sync_at && (
+                          <p className="text-[11px] text-muted-foreground">
+                            {t('accounts.lastSync')}: {new Date(conn.last_sync_at).toLocaleString(dateLocale)}
+                          </p>
+                        )}
                       </div>
-                    ) : (
-                      <div className="px-5 py-4">
-                        <p className="text-sm text-muted-foreground">
-                          {t(activeAccountIds ? 'accounts.emptyFiltered' : 'accounts.noAccountsFound')}
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                    ) : undefined}
+                  />
                 )
               })}
             </div>
           ) : (
-            <div className="bg-card rounded-xl border border-dashed border-border p-8 text-center">
+            <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center">
               <p className="text-sm text-muted-foreground">{t('accounts.noBankConnections')}</p>
             </div>
           )}
