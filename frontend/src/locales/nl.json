@@ -64,7 +64,7 @@
     "addMemberDescriptionExistingOnly": "Nodig een bestaande gebruiker uit via e-mail."
   },
   "app": {
-    "name": "Securo",
+    "name": "Darling Finances",
     "versionAriaLabel": "Lopende versie {{version}}",
     "versionLabel": "Versie {{version}}",
     "updateAvailable": "Update beschikbaar",

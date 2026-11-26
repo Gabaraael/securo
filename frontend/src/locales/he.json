@@ -64,7 +64,7 @@
     "archiveConfirmDescription": "סביבת העבודה \"{{name}}\" תוסר מהרשימה שלך. הנתונים נשמרים ומנהל מערכת יוכל לשחזר אותה בהמשך."
   },
   "app": {
-    "name": "Securo",
+    "name": "Darling Finances",
     "versionAriaLabel": "גרסה פעילה {{version}}",
     "versionLabel": "גרסה {{version}}",
     "updateAvailable": "עדכון זמין",

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -6,84 +6,84 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #F8F9FB;
-  --foreground: #0F172A;
-  --card: #FFFFFF;
-  --card-foreground: #0F172A;
-  --popover: #FFFFFF;
-  --popover-foreground: #0F172A;
-  --primary: #6366F1;
-  --primary-foreground: #FFFFFF;
-  --secondary: #F1F5F9;
-  --secondary-foreground: #0F172A;
-  --muted: #F1F5F9;
-  --muted-foreground: #64748B;
-  --accent: #EEF2FF;
-  --accent-foreground: #4F46E5;
-  --destructive: #F43F5E;
+  /* Soft blush mist — couple household, not purple SaaS */
+  --background: #F7F1F3;
+  --foreground: #2A1F24;
+  --card: #FFFCFD;
+  --card-foreground: #2A1F24;
+  --popover: #FFFCFD;
+  --popover-foreground: #2A1F24;
+  --primary: #9B3D5C;
+  --primary-foreground: #FFF8FA;
+  --secondary: #F0E4E8;
+  --secondary-foreground: #2A1F24;
+  --muted: #F0E4E8;
+  --muted-foreground: #7A646C;
+  --accent: #F6E6EC;
+  --accent-foreground: #7A2F48;
+  --destructive: #C23B4E;
   --destructive-foreground: #FFFFFF;
-  --border: #E8ECF1;
-  --input: #E8ECF1;
-  --ring: #6366F1;
-  --radius: 0.625rem;
-  /* Series in charts, in order; a theme can replace them. */
-  --chart-1: #6366F1;
-  --chart-2: #F59E0B;
-  --chart-3: #10B981;
-  --chart-4: #EC4899;
-  --chart-5: #0EA5E9;
-  --chart-6: #8B5CF6;
-  --chart-7: #F97316;
-  --chart-8: #14B8A6;
-  --chart-9: #84CC16;
-  --chart-10: #D946EF;
-  --chart-11: #F43F5E;
-  --chart-12: #06B6D4;
-  /* "Other", a comparison or a range: present but not the subject. */
-  --chart-muted: #94A3B8;
-  /* Money in and money out, wherever a chart draws them. */
-  --chart-income: #10B981;
-  --chart-expense: #F43F5E;
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #0F172A;
-  --sidebar-primary: #6366F1;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F1F5F9;
-  --sidebar-accent-foreground: #4F46E5;
-  --sidebar-border: #E8ECF1;
-  --sidebar-ring: #6366F1;
-  --sidebar-muted: #64748B;
+  --border: #E8D6DC;
+  --input: #E8D6DC;
+  --ring: #9B3D5C;
+  --radius: 0.75rem;
+  --chart-1: #9B3D5C;
+  --chart-2: #2F6F66;
+  --chart-3: #C47A3A;
+  --chart-4: #5B6EA8;
+  --chart-5: #B85C7A;
+  --chart-6: #3D7A6E;
+  --chart-7: #D08A4A;
+  --chart-8: #6B8F71;
+  --chart-9: #A66B8C;
+  --chart-10: #4A8FA0;
+  --chart-11: #C23B4E;
+  --chart-12: #7A9E6E;
+  --chart-muted: #B5A2A8;
+  --chart-income: #2F6F66;
+  --chart-expense: #C23B4E;
+  --sidebar: #FFF8FA;
+  --sidebar-foreground: #2A1F24;
+  --sidebar-primary: #9B3D5C;
+  --sidebar-primary-foreground: #FFF8FA;
+  --sidebar-accent: #F6E6EC;
+  --sidebar-accent-foreground: #7A2F48;
+  --sidebar-border: #E8D6DC;
+  --sidebar-ring: #9B3D5C;
+  --sidebar-muted: #7A646C;
+  --app-font: 'Manrope', system-ui, sans-serif;
+  --app-display: 'Fraunces', Georgia, serif;
 }
 
 .dark {
-  --background: #0C0D12;
-  --foreground: #F0F0F5;
-  --card: #16171F;
-  --card-foreground: #F0F0F5;
-  --popover: #16171F;
-  --popover-foreground: #F0F0F5;
-  --primary: #818CF8;
-  --primary-foreground: #FFFFFF;
-  --secondary: #252836;
-  --secondary-foreground: #F0F0F5;
-  --muted: #252836;
-  --muted-foreground: #8A8F9E;
-  --accent: #1E1B4B;
-  --accent-foreground: #A5B4FC;
-  --destructive: #FB7185;
-  --destructive-foreground: #0C0D12;
-  --border: #2A2D3A;
-  --input: #2A2D3A;
-  --ring: #818CF8;
-  --sidebar: #16171F;
-  --sidebar-foreground: #F0F0F5;
-  --sidebar-primary: #818CF8;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #252836;
-  --sidebar-accent-foreground: #A5B4FC;
-  --sidebar-border: #2A2D3A;
-  --sidebar-ring: #818CF8;
-  --sidebar-muted: #8A8F9E;
+  --background: #1A1417;
+  --foreground: #F7EEF1;
+  --card: #241C20;
+  --card-foreground: #F7EEF1;
+  --popover: #241C20;
+  --popover-foreground: #F7EEF1;
+  --primary: #E08AA8;
+  --primary-foreground: #2A121A;
+  --secondary: #32262B;
+  --secondary-foreground: #F7EEF1;
+  --muted: #32262B;
+  --muted-foreground: #B5A2A8;
+  --accent: #3A2830;
+  --accent-foreground: #F0C4D2;
+  --destructive: #F07184;
+  --destructive-foreground: #1A1417;
+  --border: #3A2E33;
+  --input: #3A2E33;
+  --ring: #E08AA8;
+  --sidebar: #241C20;
+  --sidebar-foreground: #F7EEF1;
+  --sidebar-primary: #E08AA8;
+  --sidebar-primary-foreground: #2A121A;
+  --sidebar-accent: #32262B;
+  --sidebar-accent-foreground: #F0C4D2;
+  --sidebar-border: #3A2E33;
+  --sidebar-ring: #E08AA8;
+  --sidebar-muted: #B5A2A8;
 }
 
 @theme inline {
@@ -131,12 +131,6 @@
   --color-sidebar-muted: var(--sidebar-muted);
 }
 
-/*
- * Directional icons and arrows point the other way in right-to-left layouts:
- * "next", "forward" and "open" lead toward the left there. Lucide icons are
- * matched by class; text arrows use .rtl-mirror. Opt an icon out with
- * .rtl-no-flip when its direction is handled on its own.
- */
 [dir='rtl']
   :is(
     .lucide-arrow-left,
@@ -162,19 +156,20 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--app-font, 'Geist', 'Inter', system-ui, -apple-system, sans-serif);
-    font-feature-settings: "cv02","cv03","cv04","cv11";
+    font-family: var(--app-font, 'Manrope', system-ui, sans-serif);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    background-image:
+      radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--primary) 10%, transparent) 0%, transparent 55%),
+      radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, #2F6F66 8%, transparent) 0%, transparent 50%);
+    background-attachment: fixed;
   }
   h1, h2, h3 {
-    letter-spacing: -0.035em;
+    font-family: var(--app-display, 'Fraunces', Georgia, serif);
+    letter-spacing: -0.02em;
   }
 }
 
-/* Installed PWA: there is no browser chrome to refresh from, so a rubber-band
-   pull on the page itself only reads as a glitch. Browser tabs keep the
-   native pull-to-refresh. */
 @media (display-mode: standalone) {
   html,
   body {
@@ -182,9 +177,6 @@
   }
 }
 
-/* Recharts focuses its wrapper/surface on click; on macOS this draws a
-   browser focus ring around the whole chart. Suppress it — the chart conveys
-   selection via bar opacity, not a focus outline. */
 .recharts-wrapper:focus,
 .recharts-wrapper:focus-visible,
 .recharts-surface:focus,
@@ -213,9 +205,6 @@
   animation: securo-highlight-flash 2.4s ease-out;
 }
 
-/* Soft ambient aurora for the auth brand panel. Drifting, blurred purple
-   blobs over a deep indigo base — slow enough to feel alive, not busy.
-   Only transform/opacity animate, never layout. */
 @keyframes securo-aurora-1 {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(7%, 10%, 0) scale(1.18); }
@@ -241,7 +230,7 @@
   width: 62%;
   height: 62%;
   opacity: 0.55;
-  background: radial-gradient(circle at center, #818cf8 0%, transparent 70%);
+  background: radial-gradient(circle at center, #E08AA8 0%, transparent 70%);
   animation: securo-aurora-1 24s ease-in-out infinite;
 }
 .securo-aurora-2 {
@@ -249,8 +238,8 @@
   bottom: -18%;
   width: 68%;
   height: 68%;
-  opacity: 0.5;
-  background: radial-gradient(circle at center, #a78bfa 0%, transparent 70%);
+  opacity: 0.45;
+  background: radial-gradient(circle at center, #2F6F66 0%, transparent 70%);
   animation: securo-aurora-2 29s ease-in-out infinite;
 }
 .securo-aurora-3 {
@@ -258,8 +247,8 @@
   left: 22%;
   width: 46%;
   height: 46%;
-  opacity: 0.4;
-  background: radial-gradient(circle at center, #c4b5fd 0%, transparent 70%);
+  opacity: 0.35;
+  background: radial-gradient(circle at center, #F0C4D2 0%, transparent 70%);
   animation: securo-aurora-3 33s ease-in-out infinite;
 }
 

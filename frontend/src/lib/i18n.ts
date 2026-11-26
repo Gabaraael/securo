@@ -43,11 +43,10 @@ export const i18nReady = i18n
     },
     partialBundledLanguages: true,
     initAsync: false,
-    fallbackLng: 'en',
-    // English is the default. Honour an explicit, persisted choice
-    // (querystring/localStorage/cookie) but do NOT auto-pick the browser
-    // language — otherwise a pt-BR/es-* browser would override the English
-    // default before the user ever chooses.
+    fallbackLng: 'pt-BR',
+    // Darling Finances defaults to Brazilian Portuguese. Honour an explicit,
+    // persisted choice (querystring/localStorage/cookie) but do NOT auto-pick
+    // the browser language — otherwise a first visit can jump away from pt-BR.
     detection: {
       order: ['querystring', 'localStorage', 'cookie'],
       caches: ['localStorage'],
@@ -59,7 +58,7 @@ export const i18nReady = i18n
     },
   })
 
-syncHtmlLang(i18n.language || 'en')
+syncHtmlLang(i18n.language || 'pt-BR')
 i18n.on('languageChanged', syncHtmlLang)
 
 export type SupportedLang =
@@ -87,9 +86,9 @@ export type SupportedLang =
 // of each hand-rolling its own list (the setup screen's button row broke a
 // little more with every translation PR before this existed).
 export const SUPPORTED_LANGS: { code: SupportedLang; label: string }[] = [
-  { code: 'en', label: 'English' },
   { code: 'pt-BR', label: 'Português (BR)' },
   { code: 'pt-PT', label: 'Português (PT)' },
+  { code: 'en', label: 'English' },
   { code: 'es', label: 'Español' },
   { code: 'fr', label: 'Français' },
   { code: 'de', label: 'Deutsch' },
@@ -135,7 +134,8 @@ export function resolveSupportedLang(lng?: string | null): SupportedLang {
   if (tag.startsWith('ja')) return 'ja'
   // 'iw' is the pre-1989 code some browsers and Android versions still send.
   if (tag.startsWith('he') || tag.startsWith('iw')) return 'he'
-  return 'en'
+  if (tag.startsWith('en')) return 'en'
+  return 'pt-BR'
 }
 
 export default i18n

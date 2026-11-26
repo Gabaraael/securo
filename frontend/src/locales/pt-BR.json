@@ -64,7 +64,7 @@
     "archiveConfirmDescription": "O workspace \"{{name}}\" será removido da sua lista. Os dados ficam preservados e um admin pode restaurar mais tarde."
   },
   "app": {
-    "name": "Securo",
+    "name": "Darling Finances",
     "versionAriaLabel": "Versão em execução {{version}}",
     "versionLabel": "Versão {{version}}",
     "updateAvailable": "Atualização disponível",
@@ -1268,6 +1268,15 @@
     "attachmentNoPreview": "Não há prévia para este arquivo. Baixe-o para abrir."
   },
   "accounts": {
+    "showcase": {
+      "inflows": "Entradas",
+      "outflows": "Saídas",
+      "net": "Saldo do mês",
+      "cashTotal": "Contas",
+      "cardsDue": "Cartões",
+      "cardsByBank": "Cartões deste banco",
+      "subtitle": "Entradas, saídas e produtos por instituição"
+    },
     "title": "Contas",
     "connectBank": "Conectar Banco",
     "confirmDeleteTitle": "Excluir conta?",
@@ -2910,8 +2919,8 @@
     "currency": "Moeda",
     "name": "Seu nome",
     "namePlaceholder": "Como devemos te chamar?",
-    "brandTagline": "Seja dono das suas finanças.",
-    "brandSubtitle": "Finanças pessoais self-hosted, com você no controle. Seu dinheiro, seus dados, suas regras.",
+    "brandTagline": "As finanças de vocês dois.",
+    "brandSubtitle": "Contas, cartões e metas do casal em um só lugar — privado, compartilhado e sem planilha eterna.",
     "brandOpen": "Código aberto",
     "brandSelfHosted": "Self-hosted",
     "brandPrivate": "Privado por padrão"

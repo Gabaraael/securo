@@ -235,7 +235,7 @@ async def create_workspace(
     scratch.
     """
     prefs = creator.preferences or {}
-    workspace_locale = locale or prefs.get("language") or "en"
+    workspace_locale = locale or prefs.get("language") or "pt-BR"
     workspace = Workspace(
         name=name.strip() or "Workspace",
         kind=kind,

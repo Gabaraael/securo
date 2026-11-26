@@ -1,11 +1,11 @@
 {
-  "name": "Securo",
-  "short_name": "Securo",
+  "name": "Darling Finances",
+  "short_name": "Darling",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0C0D12",
-  "theme_color": "#6366F1",
+  "background_color": "#F7F1F3",
+  "theme_color": "#9B3D5C",
   "icons": [
     {
       "src": "/icon-192x192.png",

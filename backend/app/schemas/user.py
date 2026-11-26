@@ -11,9 +11,9 @@ THEME_PATTERN = r"^[a-z0-9][a-z0-9:/_.-]{0,159}$"
 
 
 class UserPreferences(BaseModel):
-    language: str = "en"
-    date_format: str = "MM/DD/YYYY"
-    currency_display: str = "USD"
+    language: str = "pt-BR"
+    date_format: str = "DD/MM/YYYY"
+    currency_display: str = "BRL"
     onboarding_completed: bool = False
 
 

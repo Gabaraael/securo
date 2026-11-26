@@ -270,7 +270,7 @@ export function AppLayout() {
           title={t('nav.dashboard')}
         >
           <ShellLogo size={22} className="text-primary shrink-0" />
-          <span className="font-bold text-sidebar-foreground">
+          <span className="font-bold text-sidebar-foreground" style={{ fontFamily: 'var(--app-display, Fraunces, Georgia, serif)' }}>
             {t('app.name')}
           </span>
         </Link>
@@ -360,10 +360,13 @@ export function AppLayout() {
               title={t('nav.dashboard')}
             >
               <ShellLogo size={24} className="text-primary shrink-0" />
-              <span className={cn(
-                'font-bold text-lg text-sidebar-foreground tracking-tight',
-                desktopSidebarCollapsed && 'lg:hidden',
-              )}>
+              <span
+                className={cn(
+                  'font-bold text-lg text-sidebar-foreground tracking-tight',
+                  desktopSidebarCollapsed && 'lg:hidden',
+                )}
+                style={{ fontFamily: 'var(--app-display, Fraunces, Georgia, serif)' }}
+              >
                 {t('app.name')}
               </span>
             </Link>

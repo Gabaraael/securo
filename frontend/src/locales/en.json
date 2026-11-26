@@ -64,7 +64,7 @@
     "archiveConfirmDescription": "The workspace \"{{name}}\" will be removed from your list. Data is preserved and an admin can restore it later."
   },
   "app": {
-    "name": "Securo",
+    "name": "Darling Finances",
     "versionAriaLabel": "Running version {{version}}",
     "versionLabel": "Version {{version}}",
     "updateAvailable": "Update Available",
@@ -1264,6 +1264,15 @@
     "attachmentNoPreview": "There's no preview for this file. Download it to open it."
   },
   "accounts": {
+    "showcase": {
+      "inflows": "Inflows",
+      "outflows": "Outflows",
+      "net": "Month balance",
+      "cashTotal": "Accounts",
+      "cardsDue": "Cards",
+      "cardsByBank": "Cards from this bank",
+      "subtitle": "Inflows, outflows and products by institution"
+    },
     "title": "Accounts",
     "connectBank": "Connect Bank",
     "confirmDeleteTitle": "Delete account?",
@@ -2901,8 +2910,8 @@
     "currency": "Currency",
     "name": "Your name",
     "namePlaceholder": "How should we call you?",
-    "brandTagline": "Own your finances.",
-    "brandSubtitle": "Self-hosted personal finance that keeps you in control. Your money, your data, your rules.",
+    "brandTagline": "Your shared household money.",
+    "brandSubtitle": "Accounts, cards and goals for the two of you — private, shared, no endless spreadsheet.",
     "brandOpen": "Open source",
     "brandSelfHosted": "Self-hosted",
     "brandPrivate": "Private by design"
